@@ -1,2 +1,54 @@
 # CampaignPilot-AI
 AI-Powered Marketing Intelligence and Budget Optimization Platform using Agentic AI, Machine Learning, and Full-Stack Development.
+
+## Architecture
+
+- **Frontend:** React 19, Vite, Tailwind CSS, React Router, Recharts, Lucide React, Axios (`frontend/`)
+- **Backend:** Python Flask, Flask-CORS, SQLite (`backend/`)
+
+## Project Structure
+
+```text
+CampaignPilot-AI/
+├── frontend/          # React 19 + Vite + Tailwind CSS application (port 5173)
+├── backend/           # Python Flask + SQLite API server (port 5000)
+├── .env.example       # Shared environment variable template
+└── README.md
+```
+
+## Local Setup
+
+### 1. Backend (Flask + SQLite)
+
+```bash
+cd backend
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python app.py
+```
+
+Run backend tests:
+
+```bash
+cd backend
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+### 2. Frontend (React 19 + Vite + Tailwind CSS)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Vite serves the app at `http://localhost:5173` and proxies `/api/*` requests to Flask at `http://127.0.0.1:5000`.
+
+## Build Progress
+
+- **Stage 1:** Repository & Base44 reference audit completed.
+- **Stage 2:** Project initialization, design-system tokens (light & dark themes), responsive application shell (`264px` collapsible sidebar, `56.8px` header, `⌘K` search), 16 registered routes, and Flask `/api/health` + SQLite initialization completed.
+- **Stage 3+:** Full application pages, authentication, and backend persistence (upcoming).
+
