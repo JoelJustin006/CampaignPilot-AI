@@ -18,10 +18,12 @@ frontend/dist-ssr/
 !.env.example
 !backend/.env.example
 
-# SQLite database files
+# SQLite database files & runtime artifacts
 backend/instance/*.db
 backend/instance/*.sqlite
 backend/instance/*.sqlite3
+backend/instance/runs/
+backend/instance/uploads/
 
 # Logs & OS
 *.log
