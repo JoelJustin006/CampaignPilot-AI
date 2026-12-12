@@ -22,3 +22,4 @@
 
 ## 4. Remaining Limitations
 - Browser video playback does not perform VLM visual inspection; `inspection_status` remains honestly labeled `metadata_only` without a configured VLM API key.
+
