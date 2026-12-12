@@ -1,23 +1,21 @@
-import { Routes, Route, Navigate, useParams } from 'react-router-dom';
-import { OverviewShellPage } from './pages/OverviewShellPage';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { OverviewPage } from './pages/OverviewPage';
+import { CampaignsPage } from './pages/CampaignsPage';
+import { CampaignDetailPage } from './pages/CampaignDetailPage';
+import { AnalyticsPage } from './pages/AnalyticsPage';
+import { CreativeIntelligencePage } from './pages/CreativeIntelligencePage';
+import { ExperimentsPage } from './pages/ExperimentsPage';
+import { BudgetOptimizerPage } from './pages/BudgetOptimizerPage';
+import { RecommendationsPage } from './pages/RecommendationsPage';
+import { ReportsPage } from './pages/ReportsPage';
+import { IntegrationsPage } from './pages/IntegrationsPage';
 import { StagePlaceholderPage } from './pages/StagePlaceholderPage';
 import { AuthPlaceholderPage } from './pages/AuthPlaceholderPage';
-
-function CampaignDetailPlaceholder() {
-  const { id } = useParams();
-  return (
-    <StagePlaceholderPage
-      title={`Campaign ${id}`}
-      subtitle="Campaign detail view with 7 sub-tabs (Stage 3)."
-      breadcrumbLabel="Campaign Detail"
-    />
-  );
-}
 
 export default function App() {
   return (
     <Routes>
-      {/* Auth & Onboarding */}
+      {/* Auth & Onboarding (Stage 4) */}
       <Route
         path="/login"
         element={
@@ -63,81 +61,19 @@ export default function App() {
         }
       />
 
-      {/* Main Application Routes */}
-      <Route path="/" element={<OverviewShellPage />} />
-      <Route
-        path="/campaigns"
-        element={
-          <StagePlaceholderPage
-            title="Campaigns"
-            subtitle="Every campaign in one place, with spend, confirmed outcomes and cost per outcome side by side."
-          />
-        }
-      />
-      <Route path="/campaigns/:id" element={<CampaignDetailPlaceholder />} />
-      <Route
-        path="/analytics"
-        element={
-          <StagePlaceholderPage
-            title="Analytics"
-            subtitle="A working view of spend, confirmed outcomes and efficiency across platforms, placements and variants."
-          />
-        }
-      />
-      <Route
-        path="/creative-intelligence"
-        element={
-          <StagePlaceholderPage
-            title="Creative Intelligence"
-            subtitle="What each ad actually looks like, what it says, and where it can be improved."
-          />
-        }
-      />
-      <Route
-        path="/experiments"
-        element={
-          <StagePlaceholderPage
-            title="A/B Experiments"
-            subtitle="Every test with its control, treatment, reporting window and guardrails."
-          />
-        }
-      />
-      <Route
-        path="/budget-optimizer"
-        element={
-          <StagePlaceholderPage
-            title="Budget Optimizer"
-            subtitle="An evidence-weighted allocation for the next review cycle."
-          />
-        }
-      />
-      <Route
-        path="/recommendations"
-        element={
-          <StagePlaceholderPage
-            title="AI Recommendations"
-            subtitle="Each recommendation carries the evidence behind it, an expected impact and a confidence score."
-          />
-        }
-      />
-      <Route
-        path="/reports"
-        element={
-          <StagePlaceholderPage
-            title="Reports"
-            subtitle="Saved views you can preview, filter and export."
-          />
-        }
-      />
-      <Route
-        path="/integrations"
-        element={
-          <StagePlaceholderPage
-            title="Integrations"
-            subtitle="Where CampaignPilot reads spend, revenue and outcome data from."
-          />
-        }
-      />
+      {/* Main Application Pages (Stage 3) */}
+      <Route path="/" element={<OverviewPage />} />
+      <Route path="/campaigns" element={<CampaignsPage />} />
+      <Route path="/campaigns/:id" element={<CampaignDetailPage />} />
+      <Route path="/analytics" element={<AnalyticsPage />} />
+      <Route path="/creative-intelligence" element={<CreativeIntelligencePage />} />
+      <Route path="/experiments" element={<ExperimentsPage />} />
+      <Route path="/budget-optimizer" element={<BudgetOptimizerPage />} />
+      <Route path="/recommendations" element={<RecommendationsPage />} />
+      <Route path="/reports" element={<ReportsPage />} />
+      <Route path="/integrations" element={<IntegrationsPage />} />
+
+      {/* Settings & Design System (Stage 4 / Reference) */}
       <Route
         path="/settings"
         element={
