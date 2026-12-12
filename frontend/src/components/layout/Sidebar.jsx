@@ -17,6 +17,9 @@ import {
   ChevronDown,
   Check,
   X,
+  Bot,
+  ShieldCheck,
+  Database,
 } from 'lucide-react';
 import { useShell, WORKSPACES } from '../../context/ShellContext';
 
@@ -36,11 +39,14 @@ export const NAV_GROUPS = [
       { to: '/experiments', label: 'A/B Experiments', icon: FlaskConical },
       { to: '/budget-optimizer', label: 'Budget Optimizer', icon: Wallet },
       { to: '/recommendations', label: 'AI Recommendations', icon: Lightbulb, badge: 4 },
+      { to: '/agent', label: 'Campaign Agent', icon: Bot },
+      { to: '/evaluation', label: 'Evaluation Center', icon: ShieldCheck },
     ],
   },
   {
     label: 'WORKSPACE',
     items: [
+      { to: '/datasets', label: 'Datasets', icon: Database },
       { to: '/reports', label: 'Reports', icon: FileText },
       { to: '/integrations', label: 'Integrations', icon: Plug },
       { to: '/settings', label: 'Settings', icon: Settings },

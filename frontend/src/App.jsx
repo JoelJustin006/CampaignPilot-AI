@@ -9,6 +9,9 @@ import { BudgetOptimizerPage } from './pages/BudgetOptimizerPage';
 import { RecommendationsPage } from './pages/RecommendationsPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { IntegrationsPage } from './pages/IntegrationsPage';
+import { AgentPage } from './pages/AgentPage';
+import { EvaluationPage } from './pages/EvaluationPage';
+import { DatasetsPage } from './pages/DatasetsPage';
 import { StagePlaceholderPage } from './pages/StagePlaceholderPage';
 import { AuthPlaceholderPage } from './pages/AuthPlaceholderPage';
 
@@ -72,6 +75,9 @@ export default function App() {
       <Route path="/recommendations" element={<RecommendationsPage />} />
       <Route path="/reports" element={<ReportsPage />} />
       <Route path="/integrations" element={<IntegrationsPage />} />
+      <Route path="/agent" element={<AgentPage />} />
+      <Route path="/evaluation" element={<EvaluationPage />} />
+      <Route path="/datasets" element={<DatasetsPage />} />
 
       {/* Settings & Design System (Stage 4 / Reference) */}
       <Route
