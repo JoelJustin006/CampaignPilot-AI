@@ -6,6 +6,7 @@ from pathlib import Path
 from flask import Blueprint, jsonify, request, send_file
 
 from app.services.live_data_service import (
+    ContextMismatchError,
     _resolve_context,
     get_campaign_detail,
     get_campaign_inventory,
@@ -19,75 +20,78 @@ from app.services.live_data_service import (
 live_data_bp = Blueprint("live_data", __name__, url_prefix="/api")
 
 
-@live_data_bp.get("/campaigns")
-def list_campaigns():
-    dataset_id = request.args.get("dataset_id")
-    run_id = request.args.get("run_id")
+def _handle_context_call(fn, *args, **kwargs):
     try:
-        return jsonify(get_campaign_inventory(dataset_id=dataset_id, run_id=run_id)), 200
+        return jsonify(fn(*args, **kwargs)), 200
+    except ContextMismatchError as exc:
+        return jsonify({"error": "Bad Request", "message": str(exc)}), 400
     except ValueError as exc:
         return jsonify({"error": "Not Found", "message": str(exc)}), 404
+
+
+@live_data_bp.get("/campaigns")
+def list_campaigns():
+    return _handle_context_call(
+        get_campaign_inventory,
+        dataset_id=request.args.get("dataset_id"),
+        run_id=request.args.get("run_id"),
+    )
 
 
 @live_data_bp.get("/campaigns/<campaign_id>")
 def campaign_detail(campaign_id: str):
-    dataset_id = request.args.get("dataset_id")
-    run_id = request.args.get("run_id")
-    try:
-        return jsonify(get_campaign_detail(campaign_id, dataset_id=dataset_id, run_id=run_id)), 200
-    except ValueError as exc:
-        return jsonify({"error": "Not Found", "message": str(exc)}), 404
+    return _handle_context_call(
+        get_campaign_detail,
+        campaign_id,
+        dataset_id=request.args.get("dataset_id"),
+        run_id=request.args.get("run_id"),
+    )
 
 
 @live_data_bp.get("/analytics")
 def analytics():
-    dataset_id = request.args.get("dataset_id")
-    run_id = request.args.get("run_id")
-    try:
-        return jsonify(get_run_analytics(dataset_id=dataset_id, run_id=run_id)), 200
-    except ValueError as exc:
-        return jsonify({"error": "Not Found", "message": str(exc)}), 404
+    return _handle_context_call(
+        get_run_analytics,
+        dataset_id=request.args.get("dataset_id"),
+        run_id=request.args.get("run_id"),
+    )
 
 
 @live_data_bp.get("/creatives")
 def creatives():
-    dataset_id = request.args.get("dataset_id")
-    run_id = request.args.get("run_id")
-    try:
-        return jsonify(get_creative_inventory(dataset_id=dataset_id, run_id=run_id)), 200
-    except ValueError as exc:
-        return jsonify({"error": "Not Found", "message": str(exc)}), 404
+    return _handle_context_call(
+        get_creative_inventory,
+        dataset_id=request.args.get("dataset_id"),
+        run_id=request.args.get("run_id"),
+    )
 
 
 @live_data_bp.get("/experiments")
 def experiments():
-    dataset_id = request.args.get("dataset_id")
-    run_id = request.args.get("run_id")
-    try:
-        return jsonify(get_experiments_data(dataset_id=dataset_id, run_id=run_id)), 200
-    except ValueError as exc:
-        return jsonify({"error": "Not Found", "message": str(exc)}), 404
+    return _handle_context_call(
+        get_experiments_data,
+        dataset_id=request.args.get("dataset_id"),
+        run_id=request.args.get("run_id"),
+    )
 
 
 @live_data_bp.get("/recommendations")
 def recommendations():
-    dataset_id = request.args.get("dataset_id")
-    run_id = request.args.get("run_id")
-    try:
-        return jsonify(get_persisted_recommendations(dataset_id=dataset_id, run_id=run_id)), 200
-    except ValueError as exc:
-        return jsonify({"error": "Not Found", "message": str(exc)}), 404
+    return _handle_context_call(
+        get_persisted_recommendations,
+        dataset_id=request.args.get("dataset_id"),
+        run_id=request.args.get("run_id"),
+    )
 
 
 @live_data_bp.get("/reports")
 def reports():
-    dataset_id = request.args.get("dataset_id")
-    run_id = request.args.get("run_id")
-    eval_id = request.args.get("eval_id")
-    try:
-        return jsonify(get_operational_report(dataset_id=dataset_id, run_id=run_id, eval_id=eval_id)), 200
-    except ValueError as exc:
-        return jsonify({"error": "Not Found", "message": str(exc)}), 404
+    return _handle_context_call(
+        get_operational_report,
+        dataset_id=request.args.get("dataset_id"),
+        run_id=request.args.get("run_id"),
+        eval_id=request.args.get("eval_id"),
+    )
 
 
 @live_data_bp.get("/media/<path:rel_path>")
@@ -96,6 +100,8 @@ def serve_dataset_media(rel_path: str):
     dataset_id = request.args.get("dataset_id")
     try:
         ds, _, _ = _resolve_context(dataset_id)
+    except ContextMismatchError as exc:
+        return jsonify({"error": "Bad Request", "message": str(exc)}), 400
     except ValueError as exc:
         return jsonify({"error": "Not Found", "message": str(exc)}), 404
 
@@ -103,7 +109,6 @@ def serve_dataset_media(rel_path: str):
     media_root = (ds_dir / "media").resolve()
     target = (ds_dir / rel_path).resolve()
 
-    # Prevent path traversal outside dataset/media/
     if media_root not in target.parents or not target.exists() or not target.is_file():
         return jsonify({"error": "Not Found", "message": "Media file not found"}), 404
 

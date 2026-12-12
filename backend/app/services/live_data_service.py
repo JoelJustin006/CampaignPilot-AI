@@ -15,6 +15,10 @@ from app.agent.engine_adapter import _ensure_challenge_code_on_path
 from app.models.database import get_db
 
 
+class ContextMismatchError(ValueError):
+    """Raised when an explicit run_id or eval_id does not belong to the selected dataset/run."""
+
+
 def _resolve_context(
     dataset_id: Optional[str] = None,
     run_id: Optional[str] = None,
@@ -39,6 +43,10 @@ def _resolve_context(
         if r_row is None:
             raise ValueError(f"Agent run not found: {run_id}")
         run = dict(r_row)
+        if run["dataset_id"] != ds["id"]:
+            raise ContextMismatchError(
+                f"Agent run '{run_id}' belongs to dataset '{run['dataset_id']}', not '{ds['id']}'."
+            )
     else:
         r_row = db.execute(
             "SELECT * FROM agent_runs WHERE dataset_id = ? AND status = 'completed' ORDER BY started_at DESC LIMIT 1",
@@ -53,10 +61,18 @@ def _resolve_context(
         if e_row is None:
             raise ValueError(f"Evaluation run not found: {eval_id}")
         ev = dict(e_row)
+        if ev["dataset_id"] != ds["id"]:
+            raise ContextMismatchError(
+                f"Evaluation run '{eval_id}' belongs to dataset '{ev['dataset_id']}', not '{ds['id']}'."
+            )
+        if run and ev["agent_run_id"] != run["id"]:
+            raise ContextMismatchError(
+                f"Evaluation run '{eval_id}' belongs to agent run '{ev['agent_run_id']}', not '{run['id']}'."
+            )
     elif run:
         e_row = db.execute(
-            "SELECT * FROM evaluation_runs WHERE agent_run_id = ? AND status = 'completed' ORDER BY started_at DESC LIMIT 1",
-            (run["id"],),
+            "SELECT * FROM evaluation_runs WHERE agent_run_id = ? AND dataset_id = ? AND status = 'completed' ORDER BY started_at DESC LIMIT 1",
+            (run["id"], ds["id"]),
         ).fetchone()
         if e_row:
             ev = dict(e_row)

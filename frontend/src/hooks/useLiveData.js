@@ -9,11 +9,13 @@ export function useLiveQuery(fetcher, deps = []) {
 
   useEffect(() => {
     if (!selectedDatasetId) {
+      setData(null);
       setLoading(false);
       return undefined;
     }
     const controller = new AbortController();
     let active = true;
+    setData(null);
     setLoading(true);
     setError(null);
 
