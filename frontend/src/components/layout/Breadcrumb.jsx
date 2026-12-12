@@ -8,7 +8,7 @@ export function Breadcrumb({ items = [] }) {
   return (
     <nav aria-label="Breadcrumb" className="hidden items-center gap-1.5 text-[12.5px] sm:flex">
       <Link
-        to="/"
+        to="/overview"
         className="truncate max-w-[130px] text-muted-foreground transition-colors hover:text-foreground"
       >
         {workspace.name}

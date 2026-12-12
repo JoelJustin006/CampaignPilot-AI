@@ -1,4 +1,8 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
+import HomePage from './pages/HomePage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import { RequireAuth } from './components/auth/RequireAuth';
 import { OverviewPage } from './pages/OverviewPage';
 import { CampaignsPage } from './pages/CampaignsPage';
 import { CampaignDetailPage } from './pages/CampaignDetailPage';
@@ -18,29 +22,10 @@ import { AuthPlaceholderPage } from './pages/AuthPlaceholderPage';
 export default function App() {
   return (
     <Routes>
-      {/* Auth & Onboarding (Stage 4) */}
-      <Route
-        path="/login"
-        element={
-          <AuthPlaceholderPage
-            title="Welcome back"
-            subtitle="Log in to your account"
-            linkLabel="Create one"
-            linkTo="/register"
-          />
-        }
-      />
-      <Route
-        path="/register"
-        element={
-          <AuthPlaceholderPage
-            title="Create your account"
-            subtitle="Sign up to get started"
-            linkLabel="Log in"
-            linkTo="/login"
-          />
-        }
-      />
+      {/* Public Homepage & Auth */}
+      <Route path="/" element={<HomePage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
       <Route
         path="/forgot-password"
         element={
@@ -55,48 +40,54 @@ export default function App() {
       <Route
         path="/onboarding"
         element={
-          <AuthPlaceholderPage
-            title="Name your workspace"
-            subtitle="Step 1 of 4 · Workspace onboarding"
-            linkLabel="Skip setup"
-            linkTo="/"
-          />
+          <RequireAuth>
+            <AuthPlaceholderPage
+              title="Name your workspace"
+              subtitle="Step 1 of 4 · Workspace onboarding"
+              linkLabel="Skip setup"
+              linkTo="/overview"
+            />
+          </RequireAuth>
         }
       />
 
-      {/* Main Application Pages (Stage 3) */}
-      <Route path="/" element={<OverviewPage />} />
-      <Route path="/campaigns" element={<CampaignsPage />} />
-      <Route path="/campaigns/:id" element={<CampaignDetailPage />} />
-      <Route path="/analytics" element={<AnalyticsPage />} />
-      <Route path="/creative-intelligence" element={<CreativeIntelligencePage />} />
-      <Route path="/experiments" element={<ExperimentsPage />} />
-      <Route path="/budget-optimizer" element={<BudgetOptimizerPage />} />
-      <Route path="/recommendations" element={<RecommendationsPage />} />
-      <Route path="/reports" element={<ReportsPage />} />
-      <Route path="/integrations" element={<IntegrationsPage />} />
-      <Route path="/agent" element={<AgentPage />} />
-      <Route path="/evaluation" element={<EvaluationPage />} />
-      <Route path="/datasets" element={<DatasetsPage />} />
+      {/* Protected Application Workspace */}
+      <Route path="/overview" element={<RequireAuth><OverviewPage /></RequireAuth>} />
+      <Route path="/campaigns" element={<RequireAuth><CampaignsPage /></RequireAuth>} />
+      <Route path="/campaigns/:id" element={<RequireAuth><CampaignDetailPage /></RequireAuth>} />
+      <Route path="/analytics" element={<RequireAuth><AnalyticsPage /></RequireAuth>} />
+      <Route path="/creative-intelligence" element={<RequireAuth><CreativeIntelligencePage /></RequireAuth>} />
+      <Route path="/experiments" element={<RequireAuth><ExperimentsPage /></RequireAuth>} />
+      <Route path="/budget-optimizer" element={<RequireAuth><BudgetOptimizerPage /></RequireAuth>} />
+      <Route path="/recommendations" element={<RequireAuth><RecommendationsPage /></RequireAuth>} />
+      <Route path="/reports" element={<RequireAuth><ReportsPage /></RequireAuth>} />
+      <Route path="/integrations" element={<RequireAuth><IntegrationsPage /></RequireAuth>} />
+      <Route path="/agent" element={<RequireAuth><AgentPage /></RequireAuth>} />
+      <Route path="/evaluation" element={<RequireAuth><EvaluationPage /></RequireAuth>} />
+      <Route path="/datasets" element={<RequireAuth><DatasetsPage /></RequireAuth>} />
 
-      {/* Settings & Design System (Stage 4 / Reference) */}
+      {/* Settings & Design System */}
       <Route
         path="/settings"
         element={
-          <StagePlaceholderPage
-            title="Settings"
-            subtitle="Workspace configuration, team access and analysis preferences."
-            stageNote="Application shell is active. Full Settings sections will be implemented in Stage 4."
-          />
+          <RequireAuth>
+            <StagePlaceholderPage
+              title="Settings"
+              subtitle="Workspace configuration, team access and analysis preferences."
+              stageNote="Application shell is active. Full Settings sections will be implemented in Stage 4."
+            />
+          </RequireAuth>
         }
       />
       <Route
         path="/design-system"
         element={
-          <StagePlaceholderPage
-            title="Design system"
-            subtitle="Tokens and components that every screen in CampaignPilot AI is built from."
-          />
+          <RequireAuth>
+            <StagePlaceholderPage
+              title="Design system"
+              subtitle="Tokens and components that every screen in CampaignPilot AI is built from."
+            />
+          </RequireAuth>
         }
       />
 

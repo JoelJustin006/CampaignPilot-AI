@@ -8,6 +8,14 @@ const api = axios.create({
   },
 });
 
+api.interceptors.request.use((config) => {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('cp_auth_token') : null;
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -15,9 +23,31 @@ api.interceptors.response.use(
       error?.response?.data?.message ||
       error?.message ||
       'Unable to reach the CampaignPilot AI backend.';
-    return Promise.reject(new Error(message));
+    const err = new Error(message);
+    err.status = error?.response?.status;
+    return Promise.reject(err);
   }
 );
+
+export async function loginUser({ email, password }) {
+  const { data } = await api.post('/auth/login', { email, password });
+  return data;
+}
+
+export async function registerUser({ full_name, email, password }) {
+  const { data } = await api.post('/auth/register', { full_name, email, password });
+  return data;
+}
+
+export async function fetchCurrentUser() {
+  const { data } = await api.get('/auth/me');
+  return data.user;
+}
+
+export async function logoutUser() {
+  const { data } = await api.post('/auth/logout');
+  return data;
+}
 
 export async function checkBackendHealth() {
   try {

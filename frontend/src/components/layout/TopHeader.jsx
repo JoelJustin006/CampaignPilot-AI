@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useShell, DATE_WINDOWS } from '../../context/ShellContext';
+import { useAuth } from '../../context/AuthContext';
 import { Breadcrumb } from './Breadcrumb';
 
 const SAMPLE_NOTIFICATIONS = [
@@ -42,6 +43,15 @@ export function TopHeader({ breadcrumbs = [] }) {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const { setMobileNavOpen, setSearchOpen, dateWindow, setDateWindow } = useShell();
+  const { user, logout } = useAuth();
+  const initials = user?.full_name
+    ? user.full_name
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase()
+    : 'PR';
 
   const [openMenu, setOpenMenu] = useState(null);
   const menuRef = useRef(null);
@@ -188,7 +198,7 @@ export function TopHeader({ breadcrumbs = [] }) {
             className="flex items-center gap-1 rounded-full py-0.5 pl-0.5 pr-1.5 transition-colors hover:bg-muted"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary text-[11px] font-semibold text-secondary-foreground">
-              PR
+              {initials}
             </span>
             <ChevronDown className="hidden h-3.5 w-3.5 text-muted-foreground sm:block" />
           </button>
@@ -196,8 +206,8 @@ export function TopHeader({ breadcrumbs = [] }) {
           {openMenu === 'profile' && (
             <div className="absolute right-0 mt-1.5 w-52 rounded-lg border border-border bg-popover p-1.5 shadow-pop">
               <div className="border-b border-border px-2.5 py-2">
-                <div className="text-[12.5px] font-semibold text-foreground">Priya Raghavan</div>
-                <div className="text-[11px] text-muted-foreground">priya@northwind.co</div>
+                <div className="truncate text-[12.5px] font-semibold text-foreground">{user?.full_name || 'Account'}</div>
+                <div className="truncate text-[11px] text-muted-foreground">{user?.email || ''}</div>
               </div>
               <button
                 type="button"
@@ -224,8 +234,9 @@ export function TopHeader({ breadcrumbs = [] }) {
               <div className="my-1 border-t border-border" />
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   setOpenMenu(null);
+                  await logout();
                   navigate('/login');
                 }}
                 className="flex w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-[12.5px] text-destructive hover:bg-muted"

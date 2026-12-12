@@ -27,7 +27,7 @@ export const NAV_GROUPS = [
   {
     label: 'MARKETING',
     items: [
-      { to: '/', label: 'Overview', icon: LayoutGrid, end: true },
+      { to: '/overview', label: 'Overview', icon: LayoutGrid, end: true },
       { to: '/campaigns', label: 'Campaigns', icon: Megaphone },
       { to: '/analytics', label: 'Analytics', icon: BarChart3 },
       { to: '/creative-intelligence', label: 'Creative Intelligence', icon: Sparkles },
@@ -64,7 +64,7 @@ function SidebarContent({ collapsed, onCloseMobile }) {
       {/* Brand header */}
       <div className="flex h-[57px] items-center justify-between px-4">
         <NavLink
-          to="/"
+          to="/overview"
           onClick={onCloseMobile}
           className="flex items-center gap-2.5 overflow-hidden"
         >
