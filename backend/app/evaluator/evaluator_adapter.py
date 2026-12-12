@@ -28,6 +28,8 @@ def execute_challenge_evaluator(
     """Run the independent challenge evaluator and return structured verdicts + summary."""
     _ensure_challenge_code_on_path(challenge_dir)
     from evaluation.main import evaluate_output_csv  # noqa: E402
+    from app.agent.multimodal_provider import select_creative_provider  # noqa: E402
+    from app.evaluator.hardened_checks import run_hardened_checks  # noqa: E402
 
     rep_path = Path(report_path).resolve()
     rep_path.parent.mkdir(parents=True, exist_ok=True)
@@ -37,6 +39,15 @@ def execute_challenge_evaluator(
         input_csv=Path(input_csv).resolve(),
         output_csv=Path(output_csv).resolve(),
         report_path=rep_path,
+    )
+
+    caps = select_creative_provider().capabilities()
+    hardened = run_hardened_checks(
+        dataset_dir=Path(dataset_dir).resolve(),
+        input_csv=Path(input_csv).resolve(),
+        output_csv=Path(output_csv).resolve(),
+        vlm_images_available=caps.supports_images and caps.available,
+        vlm_videos_available=caps.supports_video and caps.available,
     )
 
     total = len(verdicts)
@@ -62,12 +73,14 @@ def execute_challenge_evaluator(
         "exit_code": exit_code,
         "total_cases": total,
         "passed_cases": passed,
-        "failed_cases": failed,
-        "warning_count": 0,
+        "failed_cases": failed + hardened["failure_count"],
+        "warning_count": hardened["warning_count"],
+        "not_verifiable_count": hardened["not_verifiable_count"],
         "evidence_passed": evidence_passed,
         "reasoning_passed": reasoning_passed,
         "decision_passed": decision_passed,
-        "schema_valid": exit_code == 0 or failed == 0,
+        "schema_valid": (exit_code == 0 or failed == 0) and hardened["failure_count"] == 0,
+        "hardened_checks": hardened,
     }
 
     return {
