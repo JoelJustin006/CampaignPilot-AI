@@ -9,6 +9,7 @@ import sqlite3
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import quote
 
 from flask import current_app
 from app.agent.engine_adapter import _ensure_challenge_code_on_path
@@ -514,7 +515,11 @@ def get_creative_inventory(
                 "ad_copy": a["ad_copy"],
                 "cta": a["cta"],
                 "media_path": mpath,
-                "media_url": f"/api/media/{mpath}" if exists_on_disk and mpath else None,
+                "media_url": (
+                    f"/api/media/{quote(mpath, safe='/')}?dataset_id={quote(ds['id'], safe='')}"
+                    if exists_on_disk and mpath
+                    else None
+                ),
                 "media_type": media_type,
                 "file_exists": exists_on_disk,
                 "provider": caps.provider_name,

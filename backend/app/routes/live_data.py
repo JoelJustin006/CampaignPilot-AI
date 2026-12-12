@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import mimetypes
 from pathlib import Path
 from flask import Blueprint, jsonify, request, send_file
 
@@ -94,9 +95,20 @@ def reports():
     )
 
 
+MEDIA_MIME_FALLBACKS = {
+    ".mp4": "video/mp4",
+    ".mov": "video/quicktime",
+    ".webm": "video/webm",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+}
+
+
 @live_data_bp.get("/media/<path:rel_path>")
 def serve_dataset_media(rel_path: str):
-    """Safely serve local challenge media files strictly inside dataset/media/."""
+    """Safely serve local challenge media files strictly inside dataset/media/ with HTTP Range support."""
     dataset_id = request.args.get("dataset_id")
     try:
         ds, _, _ = _resolve_context(dataset_id)
@@ -112,4 +124,10 @@ def serve_dataset_media(rel_path: str):
     if media_root not in target.parents or not target.exists() or not target.is_file():
         return jsonify({"error": "Not Found", "message": "Media file not found"}), 404
 
-    return send_file(target)
+    ext = target.suffix.lower()
+    guessed_mime, _ = mimetypes.guess_type(str(target))
+    mimetype = MEDIA_MIME_FALLBACKS.get(ext) or guessed_mime or "application/octet-stream"
+
+    resp = send_file(target, mimetype=mimetype, conditional=True)
+    resp.headers["Accept-Ranges"] = "bytes"
+    return resp
