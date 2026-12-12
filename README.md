@@ -52,5 +52,6 @@ Vite serves the app at `http://localhost:5173` and proxies `/api/*` requests to 
 - **Stage 2:** Project initialization, design-system tokens (light & dark themes), responsive application shell (`264px` collapsible sidebar, `56.8px` header, `⌘K` search), 16 registered routes, and Flask `/api/health` + SQLite initialization completed.
 - **Stage 3:** Main application pages implemented (`Overview`, `Campaigns`, `Campaign Detail` with 7 tabs, `Analytics`, `Creative Intelligence`, `A/B Experiments`, `Budget Optimizer`, `AI Recommendations`, `Reports`, and `Integrations`) with interactive filters, sorting, charts, modals, and clearly labelled illustrative sample data.
 - **Stage 4:** Integrated the HackerRank Orchestrate challenge agent (`hackerrank-orchestrate-december26`) and independent evaluator into Flask + SQLite (`/api/datasets/*`, `/api/agent/*`, `/api/evaluation/*`, `/api/exports/output/:run_id`) and added `/agent`, `/evaluation`, and `/datasets` pages with validated 500-case `output.csv` export.
-- **Stage 5+:** Full Authentication, Settings, and production hardening (upcoming).
+- **Stage 5:** Added multimodal VLM creative provider adapters (`GeminiVisionProvider`, `OpenAIVisionProvider` with safe `DeterministicMetadataProvider` fallback), `GET /api/agent/providers`, `net_value` audit helper, hardened independent evaluator checks (media provenance, timestamp bounds, unsupported visual claim rejection, budget balance), and 13 passing backend unit & integration tests.
+- **Stage 6+:** Full Authentication, Settings, and final visual QA (upcoming).
 
