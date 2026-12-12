@@ -4,45 +4,53 @@ import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
-INSTANCE_DIR = BASE_DIR / "instance"
+PROJECT_ROOT = BASE_DIR.parent
+DEFAULT_CHALLENGE_DIR = PROJECT_ROOT.parent / "hackerrank-orchestrate-december26"
 
 
 class BaseConfig:
-    """Base configuration shared across environments."""
+    """Shared base configuration."""
 
-    APPLICATION_NAME = "CampaignPilot AI"
-    SECRET_KEY = os.getenv("SECRET_KEY", "dev-campaignpilot-secret-key")
+    SECRET_KEY = os.getenv("SECRET_KEY", "campaignpilot-dev-secret-key")
     JSON_SORT_KEYS = False
-    DATABASE_PATH = os.getenv("DATABASE_PATH", str(INSTANCE_DIR / "campaignpilot.db"))
+    DATABASE_PATH = os.getenv(
+        "DATABASE_PATH",
+        str(BASE_DIR / "instance" / "campaignpilot.db"),
+    )
     CORS_ORIGINS = [
         origin.strip()
         for origin in os.getenv(
-            "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+            "CORS_ORIGINS",
+            "http://localhost:5173,http://127.0.0.1:5173",
         ).split(",")
         if origin.strip()
     ]
+    CHALLENGE_AGENT_DIR = os.getenv("CHALLENGE_AGENT_DIR", str(DEFAULT_CHALLENGE_DIR))
+    CHALLENGE_DATASET_DIR = os.getenv(
+        "CHALLENGE_DATASET_DIR",
+        str(Path(os.getenv("CHALLENGE_AGENT_DIR", str(DEFAULT_CHALLENGE_DIR))) / "dataset"),
+    )
+    UPLOADS_DIR = os.getenv("UPLOADS_DIR", str(BASE_DIR / "instance" / "uploads"))
+    RUNS_OUTPUT_DIR = os.getenv("RUNS_OUTPUT_DIR", str(BASE_DIR / "instance" / "runs"))
 
 
 class DevelopmentConfig(BaseConfig):
-    """Development environment configuration."""
+    """Local development configuration."""
 
     DEBUG = True
-    TESTING = False
 
 
 class TestingConfig(BaseConfig):
-    """Testing environment configuration."""
+    """Automated testing configuration."""
 
-    DEBUG = False
     TESTING = True
-    DATABASE_PATH = str(INSTANCE_DIR / "campaignpilot_test.db")
+    DEBUG = False
 
 
 class ProductionConfig(BaseConfig):
-    """Production environment configuration."""
+    """Production configuration."""
 
     DEBUG = False
-    TESTING = False
 
 
 CONFIG_MAP = {
@@ -53,6 +61,6 @@ CONFIG_MAP = {
 
 
 def get_config(env_name: str | None = None):
-    """Return the config class matching env_name or FLASK_ENV."""
+    """Return configuration class for the requested environment."""
     key = (env_name or os.getenv("FLASK_ENV", "development")).lower()
     return CONFIG_MAP.get(key, DevelopmentConfig)

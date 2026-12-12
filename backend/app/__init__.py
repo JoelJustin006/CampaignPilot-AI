@@ -6,8 +6,13 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
 
+from app.agent.agent_service import ensure_default_datasets
 from app.config.settings import get_config
 from app.models.database import close_db, init_db
+from app.routes.agent import agent_bp
+from app.routes.datasets import datasets_bp
+from app.routes.evaluation import evaluation_bp
+from app.routes.exports import exports_bp
 from app.routes.health import health_bp
 
 
@@ -32,11 +37,16 @@ def create_app(env_name: str | None = None, test_config: dict | None = None) -> 
 
     app.teardown_appcontext(close_db)
     app.register_blueprint(health_bp)
+    app.register_blueprint(datasets_bp)
+    app.register_blueprint(agent_bp)
+    app.register_blueprint(evaluation_bp)
+    app.register_blueprint(exports_bp)
 
     register_error_handlers(app)
 
     with app.app_context():
         init_db()
+        ensure_default_datasets(app)
 
     return app
 
