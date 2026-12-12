@@ -38,6 +38,27 @@ def _resolve_context(
     ds = dict(ds_row)
 
     run = None
+    ev = None
+
+    if eval_id and not run_id:
+        e_row = db.execute("SELECT * FROM evaluation_runs WHERE id = ?", (eval_id,)).fetchone()
+        if e_row is None:
+            raise ValueError(f"Evaluation run not found: {eval_id}")
+        ev = dict(e_row)
+        if ev["dataset_id"] != ds["id"]:
+            raise ContextMismatchError(
+                f"Evaluation run '{eval_id}' belongs to dataset '{ev['dataset_id']}', not '{ds['id']}'."
+            )
+        r_row = db.execute("SELECT * FROM agent_runs WHERE id = ?", (ev["agent_run_id"],)).fetchone()
+        if r_row is None:
+            raise ValueError(f"Associated agent run not found: {ev['agent_run_id']}")
+        run = dict(r_row)
+        if run["dataset_id"] != ds["id"]:
+            raise ContextMismatchError(
+                f"Associated agent run '{run['id']}' belongs to dataset '{run['dataset_id']}', not '{ds['id']}'."
+            )
+        return ds, run, ev
+
     if run_id:
         r_row = db.execute("SELECT * FROM agent_runs WHERE id = ?", (run_id,)).fetchone()
         if r_row is None:
@@ -55,7 +76,6 @@ def _resolve_context(
         if r_row:
             run = dict(r_row)
 
-    ev = None
     if eval_id:
         e_row = db.execute("SELECT * FROM evaluation_runs WHERE id = ?", (eval_id,)).fetchone()
         if e_row is None:

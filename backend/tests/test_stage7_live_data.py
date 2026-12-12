@@ -117,6 +117,13 @@ def test_strict_context_relationship_validation_and_auto_resolution(client):
     assert ev_run_mismatch.status_code == 400
     assert "belongs to agent run" in ev_run_mismatch.get_json()["message"]
 
+    # 4b. Explicit older evaluation without run_id resolves its associated run_a cleanly
+    older_ev_resp = client.get(f"/api/reports?dataset_id=ds-sample-37&eval_id={eval_a}")
+    assert older_ev_resp.status_code == 200
+    older_ev_data = older_ev_resp.get_json()
+    assert older_ev_data["evaluation_run"]["id"] == eval_a
+    assert older_ev_data["agent_run"]["id"] == run_a
+
     # 5. Automatic latest-completed-run and matching eval selection when omitted
     auto_rep = client.get("/api/reports?dataset_id=ds-challenge-500").get_json()
     assert auto_rep["agent_run"]["id"] == run_c
