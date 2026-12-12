@@ -21,6 +21,15 @@ def agent_health():
         return jsonify({"status": "error", "message": str(exc)}), 500
 
 
+@agent_bp.get("/providers")
+def agent_providers():
+    try:
+        caps = get_agent_capabilities(current_app.config["CHALLENGE_AGENT_DIR"])
+        return jsonify({"status": "ok", **caps}), 200
+    except Exception as exc:
+        return jsonify({"status": "error", "message": str(exc)}), 500
+
+
 @agent_bp.post("/run")
 def run_agent():
     body = request.get_json(silent=True) or {}

@@ -44,21 +44,13 @@ def _ensure_challenge_code_on_path(challenge_dir: str | Path) -> Path:
 def get_agent_capabilities(challenge_dir: str | Path) -> Dict[str, Any]:
     """Inspect challenge agent availability and creative provider capabilities."""
     code_dir = _ensure_challenge_code_on_path(challenge_dir)
-    from creative.providers import DeterministicMetadataProvider  # noqa: E402
+    from app.agent.multimodal_provider import get_provider_status_summary  # noqa: E402
 
-    provider = DeterministicMetadataProvider()
-    caps = provider.capabilities()
+    status = get_provider_status_summary()
     return {
         "challenge_code_dir": str(code_dir),
-        "provider": {
-            "name": caps.provider_name,
-            "model": caps.model_name,
-            "supports_text": caps.supports_text,
-            "supports_images": caps.supports_images,
-            "supports_video": caps.supports_video,
-            "available": caps.available,
-            "reason": caps.reason,
-        },
+        "provider": status["active_provider"],
+        "detected_providers": status["detected"],
     }
 
 
