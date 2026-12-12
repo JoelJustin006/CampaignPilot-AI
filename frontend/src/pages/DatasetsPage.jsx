@@ -4,8 +4,10 @@ import { AppShell } from '../components/layout/AppShell';
 import { PageContainer } from '../components/layout/PageContainer';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { listDatasets, uploadDatasetCsv } from '../services/api';
+import { useDataContext } from '../context/DataContext';
 
 export function DatasetsPage() {
+  const { refreshDataContext } = useDataContext();
   const [datasets, setDatasets] = useState([]);
   const [error, setError] = useState(null);
 
@@ -31,6 +33,7 @@ export function DatasetsPage() {
     try {
       await uploadDatasetCsv(fd);
       await refresh();
+      await refreshDataContext();
     } catch (err) {
       setError(err.message);
     }

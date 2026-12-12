@@ -14,6 +14,7 @@ from app.routes.datasets import datasets_bp
 from app.routes.evaluation import evaluation_bp
 from app.routes.exports import exports_bp
 from app.routes.health import health_bp
+from app.routes.live_data import live_data_bp
 
 
 def create_app(env_name: str | None = None, test_config: dict | None = None) -> Flask:
@@ -41,6 +42,7 @@ def create_app(env_name: str | None = None, test_config: dict | None = None) -> 
     app.register_blueprint(agent_bp)
     app.register_blueprint(evaluation_bp)
     app.register_blueprint(exports_bp)
+    app.register_blueprint(live_data_bp)
 
     register_error_handlers(app)
 

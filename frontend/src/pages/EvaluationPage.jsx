@@ -13,8 +13,10 @@ import {
   getEvaluationRun,
   getEvaluationReport,
 } from '../services/api';
+import { useDataContext } from '../context/DataContext';
 
 export function EvaluationPage() {
+  const { refreshDataContext } = useDataContext();
   const [agentRuns, setAgentRuns] = useState([]);
   const [selectedAgentRunId, setSelectedAgentRunId] = useState('');
   const [evalRuns, setEvalRuns] = useState([]);
@@ -59,6 +61,7 @@ export function EvaluationPage() {
             clearInterval(poll);
             setRunning(false);
             setEvalRuns(await listEvaluationRuns());
+            await refreshDataContext();
           }
         } catch (err) {
           clearInterval(poll);

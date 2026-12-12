@@ -24,8 +24,10 @@ import {
   listAgentRunCases,
   getOutputCsvDownloadUrl,
 } from '../services/api';
+import { useDataContext } from '../context/DataContext';
 
 export function AgentPage() {
+  const { refreshDataContext } = useDataContext();
   const [agentHealth, setAgentHealth] = useState(null);
   const [datasets, setDatasets] = useState([]);
   const [selectedDatasetId, setSelectedDatasetId] = useState('');
@@ -90,6 +92,7 @@ export function AgentPage() {
             setRunning(false);
             const allRuns = await listAgentRuns();
             setRuns(allRuns);
+            await refreshDataContext();
           }
         } catch (err) {
           clearInterval(poll);
