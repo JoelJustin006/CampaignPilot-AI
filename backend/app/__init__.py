@@ -1,0 +1,72 @@
+"""Flask application factory for CampaignPilot AI."""
+
+from pathlib import Path
+from dotenv import load_dotenv
+from flask import Flask, jsonify
+from flask_cors import CORS
+from werkzeug.exceptions import HTTPException
+
+from app.config.settings import get_config
+from app.models.database import close_db, init_db
+from app.routes.health import health_bp
+
+
+def create_app(env_name: str | None = None, test_config: dict | None = None) -> Flask:
+    """Create and configure the Flask application instance."""
+    load_dotenv()
+
+    app = Flask(
+        __name__,
+        instance_path=str(Path(__file__).resolve().parent.parent / "instance"),
+        instance_relative_config=True,
+    )
+    app.config.from_object(get_config(env_name))
+    if test_config:
+        app.config.update(test_config)
+
+    CORS(
+        app,
+        resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}},
+        supports_credentials=True,
+    )
+
+    app.teardown_appcontext(close_db)
+    app.register_blueprint(health_bp)
+
+    register_error_handlers(app)
+
+    with app.app_context():
+        init_db()
+
+    return app
+
+
+def register_error_handlers(app: Flask) -> None:
+    """Register centralized JSON error handlers."""
+
+    @app.errorhandler(HTTPException)
+    def handle_http_exception(exc: HTTPException):
+        return (
+            jsonify(
+                {
+                    "error": exc.name,
+                    "message": exc.description,
+                    "status": exc.code,
+                }
+            ),
+            exc.code or 500,
+        )
+
+    @app.errorhandler(Exception)
+    def handle_unexpected_exception(exc: Exception):
+        app.logger.exception("Unhandled exception: %s", exc)
+        return (
+            jsonify(
+                {
+                    "error": "Internal Server Error",
+                    "message": "An unexpected server error occurred.",
+                    "status": 500,
+                }
+            ),
+            500,
+        )
