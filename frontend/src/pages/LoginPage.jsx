@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2, Lock, Mail, Sparkles } from 'lucide-react';
-import { FloatingOrbCanvas } from '../components/landing/FloatingOrbCanvas';
+import { AlertCircle, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
+import { useAuthTransition } from '../components/auth/AuthTransitionShell';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
   const { isAuthenticated, login } = useAuth();
+  const { switchAuthMode, revealDelayMs } = useAuthTransition();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTarget = location.state?.from?.pathname || '/overview';
@@ -45,52 +46,29 @@ export default function LoginPage() {
     }
   };
 
+  const handleSwitchToRegister = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    switchAuthMode('/register');
+  };
+
   return (
     <div
-      className="relative flex min-h-screen flex-col justify-between overflow-hidden text-[#f4f2ff]"
-      style={{
-        backgroundColor: '#0d0830',
-        fontFamily: "'Inter Tight', 'Inter', system-ui, -apple-system, sans-serif",
-      }}
+      className="verso-pane--reveal"
+      style={{ '--verso-stagger-base': `${revealDelayMs}ms` }}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0"
-        style={{
-          background:
-            'radial-gradient(60% 50% at 70% 15%, rgba(111, 120, 255, 0.22) 0%, rgba(13, 8, 48, 0) 70%), radial-gradient(50% 45% at 20% 80%, rgba(141, 148, 255, 0.14) 0%, rgba(13, 8, 48, 0) 70%), linear-gradient(180deg, #0d0830 0%, #080420 100%)',
-        }}
-      />
-      <FloatingOrbCanvas />
-
-      <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(196,178,255,0.28)] bg-gradient-to-br from-[#6f78ff] to-[#4f46e5]">
-            <Sparkles className="h-4 w-4 text-white" />
-          </span>
-          <span className="text-[15px] font-semibold tracking-[-0.02em] text-[#f4f2ff]">
-            CampaignPilot <span className="text-[#8d94ff]">AI</span>
-          </span>
-        </Link>
-
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(196,178,255,0.2)] bg-[rgba(255,255,255,0.04)] px-3.5 py-1.5 text-[12.5px] text-[rgba(236,232,255,0.8)] transition-colors hover:border-[rgba(196,178,255,0.4)] hover:text-white"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Home
-        </Link>
-      </header>
-
-      <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 items-center px-4 py-10">
-        <div className="w-full rounded-3xl border border-[rgba(196,178,255,0.2)] bg-gradient-to-b from-[rgba(28,20,76,0.82)] to-[rgba(13,8,48,0.92)] p-7 shadow-[0_28px_80px_rgba(4,2,18,0.75)] backdrop-blur-2xl sm:p-8">
           <div
             className="text-[11px] uppercase tracking-[0.12em] text-[#8d94ff]"
-            style={{ fontFamily: "'Fira Code', monospace" }}
+            style={{ fontFamily: "'Fira Code', monospace", '--i': 0 }}
           >
             WORKSPACE ACCESS
           </div>
-          <h1 className="mt-2 text-[28px] font-semibold tracking-[-0.03em] text-[#f4f2ff]">
+          <h1
+            className="mt-2 text-[28px] font-semibold tracking-[-0.03em] text-[#f4f2ff]"
+            style={{ '--i': 1 }}
+          >
             Welcome{' '}
             <span
               className="font-normal italic text-[#b9beff]"
@@ -99,13 +77,17 @@ export default function LoginPage() {
               back.
             </span>
           </h1>
-          <p className="mt-1.5 text-[13.5px] text-[rgba(236,232,255,0.68)]">
+          <p
+            className="mt-1.5 text-[13.5px] text-[rgba(236,232,255,0.68)]"
+            style={{ '--i': 2 }}
+          >
             Sign in to access your campaign operations, evaluations, and analytics.
           </p>
 
           {error && (
             <div
               role="alert"
+              style={{ '--i': 2 }}
               className="mt-5 flex items-start gap-2.5 rounded-xl border border-rose-400/35 bg-rose-500/15 px-3.5 py-3 text-[13px] text-rose-100"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
@@ -113,7 +95,7 @@ export default function LoginPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4" style={{ '--i': 3 }} noValidate>
             <div>
               <label
                 htmlFor="login-email"
@@ -192,18 +174,16 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-[13px] text-[rgba(236,232,255,0.68)]">
+          <p className="mt-6 text-center text-[13px] text-[rgba(236,232,255,0.68)]" style={{ '--i': 4 }}>
             Don&apos;t have an account?{' '}
-            <Link to="/register" className="font-medium text-[#8d94ff] hover:text-[#c4b2ff]">
+            <Link
+              to="/register"
+              onClick={handleSwitchToRegister}
+              className="font-medium text-[#8d94ff] hover:text-[#c4b2ff]"
+            >
               Create one
             </Link>
           </p>
-        </div>
-      </main>
-
-      <footer className="relative z-10 py-4 text-center text-[12px] text-[rgba(236,232,255,0.45)]">
-        CampaignPilot AI
-      </footer>
     </div>
   );
 }

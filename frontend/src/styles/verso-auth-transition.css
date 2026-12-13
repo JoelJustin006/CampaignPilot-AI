@@ -1,0 +1,168 @@
+/* Verso-inspired sweep transition for Login <-> Register (preserves CampaignPilot AI Nectarline UI) */
+
+:root {
+  --verso-rake: 13deg;
+  --verso-sweep-ms: 1.05s;
+  --verso-sweep-ease: cubic-bezier(0.62, 0.02, 0.24, 1);
+  --verso-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --verso-spring: cubic-bezier(0.28, 1.24, 0.46, 1);
+}
+
+.verso-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.verso-band {
+  position: absolute;
+  z-index: 20;
+  top: -8%;
+  bottom: -8%;
+  left: -25%;
+  width: 150%;
+  pointer-events: none;
+  background: radial-gradient(
+    78% 120% at 26% 0%,
+    rgba(46, 35, 118, 0.98) 0%,
+    rgba(22, 15, 72, 0.99) 48%,
+    rgba(10, 6, 36, 1) 100%
+  );
+  border-left: 1px solid rgba(196, 178, 255, 0.28);
+  border-right: 1px solid rgba(196, 178, 255, 0.22);
+  box-shadow: 0 0 48px rgba(111, 120, 255, 0.22);
+  transform: skew(var(--verso-rake)) translateX(-125%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.verso-band--to-register {
+  animation: versoSweepToRegister var(--verso-sweep-ms) var(--verso-sweep-ease) forwards;
+}
+
+.verso-band--to-login {
+  animation: versoSweepToLogin var(--verso-sweep-ms) var(--verso-sweep-ease) forwards;
+}
+
+@keyframes versoSweepToRegister {
+  0% {
+    opacity: 1;
+    transform: skew(var(--verso-rake)) translateX(-125%);
+  }
+  45% {
+    opacity: 1;
+    transform: skew(var(--verso-rake)) translateX(0%);
+  }
+  55% {
+    opacity: 1;
+    transform: skew(var(--verso-rake)) translateX(0%);
+  }
+  100% {
+    opacity: 1;
+    transform: skew(var(--verso-rake)) translateX(125%);
+  }
+}
+
+@keyframes versoSweepToLogin {
+  0% {
+    opacity: 1;
+    transform: skew(var(--verso-rake)) translateX(125%);
+  }
+  45% {
+    opacity: 1;
+    transform: skew(var(--verso-rake)) translateX(0%);
+  }
+  55% {
+    opacity: 1;
+    transform: skew(var(--verso-rake)) translateX(0%);
+  }
+  100% {
+    opacity: 1;
+    transform: skew(var(--verso-rake)) translateX(-125%);
+  }
+}
+
+/* Staggered child reveal matching Verso's 52ms cascade & spring lift */
+.verso-pane--reveal > * {
+  opacity: 0;
+  transform: translateY(16px);
+  animation:
+    versoChildFade 0.4s var(--verso-ease-out) calc(var(--verso-stagger-base, 80ms) + var(--i, 0) * 52ms) forwards,
+    versoChildLift 0.52s var(--verso-spring) calc(var(--verso-stagger-base, 80ms) + var(--i, 0) * 52ms) forwards;
+}
+
+@keyframes versoChildFade {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes versoChildLift {
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --verso-rake: -9deg;
+  }
+
+  .verso-band {
+    top: -25%;
+    bottom: auto;
+    left: -8%;
+    width: 116%;
+    height: 150%;
+    transform: skewY(var(--verso-rake)) translateY(-125%);
+  }
+
+  @keyframes versoSweepToRegister {
+    0% {
+      opacity: 1;
+      transform: skewY(var(--verso-rake)) translateY(-125%);
+    }
+    45% {
+      opacity: 1;
+      transform: skewY(var(--verso-rake)) translateY(0%);
+    }
+    55% {
+      opacity: 1;
+      transform: skewY(var(--verso-rake)) translateY(0%);
+    }
+    100% {
+      opacity: 1;
+      transform: skewY(var(--verso-rake)) translateY(125%);
+    }
+  }
+
+  @keyframes versoSweepToLogin {
+    0% {
+      opacity: 1;
+      transform: skewY(var(--verso-rake)) translateY(125%);
+    }
+    45% {
+      opacity: 1;
+      transform: skewY(var(--verso-rake)) translateY(0%);
+    }
+    55% {
+      opacity: 1;
+      transform: skewY(var(--verso-rake)) translateY(0%);
+    }
+    100% {
+      opacity: 1;
+      transform: skewY(var(--verso-rake)) translateY(-125%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verso-band {
+    display: none;
+  }
+
+  .verso-pane--reveal > * {
+    opacity: 0;
+    transform: none;
+    animation: versoChildFade 0.16s linear forwards;
+  }
+}

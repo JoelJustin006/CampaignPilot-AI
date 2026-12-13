@@ -3,6 +3,7 @@ import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import { RequireAuth } from './components/auth/RequireAuth';
+import { AuthTransitionShell } from './components/auth/AuthTransitionShell';
 import { OverviewPage } from './pages/OverviewPage';
 import { CampaignsPage } from './pages/CampaignsPage';
 import { CampaignDetailPage } from './pages/CampaignDetailPage';
@@ -24,8 +25,10 @@ export default function App() {
     <Routes>
       {/* Public Homepage & Auth */}
       <Route path="/" element={<HomePage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      <Route element={<AuthTransitionShell />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+      </Route>
       <Route
         path="/forgot-password"
         element={
