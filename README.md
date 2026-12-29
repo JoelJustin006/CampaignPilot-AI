@@ -62,5 +62,5 @@ Vite serves the app at `http://localhost:5173` and proxies `/api/*` requests to 
 ![CampaignPilot HomePage](screenshots/redesign_home_desktop.png)
 
 ### Dashboard
-![CampaignPilot Dashboard](screenshots/dashboard.png)
+![CampaignPilot Dashboard](screenshots/Dashboard.png)
 
