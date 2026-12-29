@@ -56,3 +56,11 @@ Vite serves the app at `http://localhost:5173` and proxies `/api/*` requests to 
 - **Stage 6:** Completed end-to-end quality assurance, reliability & failure-mode testing (`19` passing backend tests, `69` passing standalone tests), performance benchmarking (`1.16s` for 37 cases, `10.34s` for 500 cases), security audit, and full Playwright E2E browser verification (`0` console/page errors).
 - **Stage 7:** Connected all 9 business-facing pages (`Overview`, `Campaigns`, `Campaign Detail`, `Analytics`, `Creative Intelligence`, `A/B Experiments`, `Budget Optimizer`, `AI Recommendations`, `Reports`) and `Agent`/`Evaluation`/`Datasets` to live challenge briefs, 8 SQLite evidence DBs, and persisted agent runs via `/api/campaigns`, `/api/analytics`, `/api/creatives`, `/api/experiments`, `/api/recommendations`, `/api/reports`, and `/api/media/*` (`22` passing backend tests).
 
+## Screenshots
+
+### Home Page
+![CampaignPilot HomePage](screenshots/redesign_home_desktop.png)
+
+### Dashboard
+![CampaignPilot Dashboard](screenshots/dashboard.png)
+
